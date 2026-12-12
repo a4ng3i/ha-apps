@@ -1,5 +1,54 @@
 # Changelog
 
+## 1.23.0 (2026-12-06)
+
+**Security release.** Fixes from the second security review. Update
+soon, and read the first point if you sync `.storage/`.
+
+- **`.storage/` credentials no longer sync with your dashboards.**
+  Turning on `.storage/` used to push everything in it, including login
+  tokens and password hashes (`.storage/auth*`), every integration's API
+  keys and OAuth tokens (`core.config_entries`) and mobile app webhook
+  secrets. These are now a separate category, **off by default, even if
+  you had `.storage/` on before**. Dashboards and registries keep
+  syncing. Files already on GitHub are not deleted automatically:
+  Settings now lists every file that's on GitHub but outside your scope,
+  marks the ones holding credentials, and links to Full Sync to remove
+  them. **If you see that warning, rotate those tokens and passwords**,
+  because git history keeps old copies.
+- **Allow-listed files are blocked again when a new secret appears.** An
+  allow-list entry used to cover a file forever. It now covers only the
+  findings you reviewed; a new or changed secret in that file blocks the
+  push and is marked in Settings. Existing entries are kept and bound to
+  the file's current content.
+- **Code hold covers more.** Held for review on every pull: `www/`
+  (frontend JavaScript), `.storage/`, `esphome/`, `pyscript/`,
+  `appdaemon/`, `netdaemon*/`, and YAML that uses `auth_providers`,
+  `extra_module_url`, `panel_custom` and similar, or writes
+  `shell_command` / `command_line` in any YAML style (for example
+  `{shell_command: {...}}` on one line, which used to slip past).
+- **What you confirm is what gets applied.** The Pull and Full Sync
+  pages remember the GitHub commit they showed. If GitHub changes before
+  you click, nothing is applied and the page shows the new changes.
+- **Extra ignore patterns can't re-include secrets.** A pattern such as
+  `!*.yaml` or `!*` used to bring `secrets.yaml`, `.storage/` and
+  databases back into sync without the confirmation phrase. It's now
+  rejected.
+- **File names with umlauts or spaces work.** Names like `küche.yaml`
+  were seen as two different files. Full Sync "GitHub wins" planned to
+  delete them, every push re-sent them, and GitHub edits to them were
+  never pulled.
+- **Unreadable settings no longer open the add-on to everyone.** If the
+  settings file was damaged (for example by a power cut while saving),
+  the add-on treated it as a fresh install, and any Home Assistant user,
+  not just admins, could use it. It now refuses all access with a clear
+  message. The settings file is also written atomically now.
+- **Full Sync "HA wins" no longer races GitHub.** If GitHub changed
+  while it ran, the next push could revert that GitHub edit. It now
+  stops without pushing and asks you to run it again.
+- **Fewer permissions.** The add-on no longer maps `ssl` (Home
+  Assistant's TLS private keys) or `addon_config`, which it never used.
+
 ## 1.22.3 (2026-10-31)
 
 **Fix: "Push checked files anyway" no longer loops.**
