@@ -130,6 +130,16 @@ never changes: files that can hold credentials or other secrets
 `ip_bans.yaml`), Zigbee2MQTT's network keys, and a couple others) are **excluded by
 default and never sync on their own**, even if a Selective-mode folder you
 included happens to contain one. There's no "sync all secrets" switch.
+
+Turning on `.storage/` syncs dashboards and registries only. Its
+credential files (`.storage/auth*`, `core.config_entries`,
+`application_credentials`, `http`, `onboarding`, `cloud`, `mobile_app`,
+`backup`, `hacs*`, and anything named like a token or secret) are a
+separate category with its own switch, and stay excluded unless you turn
+that one on too. Turning a category off, or narrowing the scope, never
+deletes files already on GitHub: Settings then lists them at the top,
+with a link to Full Sync to remove them. Rotate any credentials in that
+list, because git history keeps old copies.
 Each category has to be individually selected in **Settings -> Secret
 files**, and turning one on requires typing a confirmation phrase, since
 doing so means that category's contents will be written into your GitHub
@@ -187,9 +197,11 @@ eligible to sync and lists every file that matches, each with its own
 on/off toggle and its exact findings shown right next to it -- no typed
 confirmation phrase required, since each entry is already one specific,
 reviewed file rather than an entire category turned on blind. A file
-allow-listed there is permanently exempt from being blocked, in both
-Push and Full Sync, until you turn it back off -- unlike "push anyway,"
-which only ever covers the push you clicked it on.
+allow-listed there is exempt from being blocked, in both Push and Full
+Sync, as long as its findings stay the same -- unlike "push anyway,"
+which only ever covers the push you clicked it on. If a new secret
+appears in an allow-listed file later (or a flagged value changes), it
+is blocked again and marked in Settings for a fresh review.
 
 ### If a file changed on GitHub too
 
@@ -266,9 +278,19 @@ Home Assistant through a pull. So these are **never applied automatically**,
 whatever their sync policy says, and start **unticked** on the Pull page
 with a "code" label:
 
-- anything under `custom_components/` or `python_scripts/`
-- any YAML file that contains `shell_command` or `command_line` (before or
-  after the change), and any file those keys pull in with `!include`
+- anything under `custom_components/`, `python_scripts/`, `pyscript/`,
+  `appdaemon/`, `netdaemon*/`, `www/` (frontend JavaScript), `esphome/`
+  (device lambdas) or `.storage/`
+- any YAML or JSON file that mentions `shell_command`, `command_line`,
+  `auth_providers`, `extra_module_url`, `extra_js_url_es5`, `panel_custom`,
+  `panel_iframe`, `python_script` or `pyscript`, in any YAML style (before
+  or after the change), and any file `shell_command`/`command_line` pull
+  in with `!include`. A plain service call like `shell_command.backup`
+  doesn't count.
+
+The Pull and Full Sync confirmation pages remember which GitHub commit
+they showed you. If GitHub changes before you click, nothing is applied
+and the page reloads with the new changes for you to review.
 
 A scheduled "apply" check sends them to **Conflicts** instead, where you
 review the diff and take GitHub's version only if you trust it. Full Sync
