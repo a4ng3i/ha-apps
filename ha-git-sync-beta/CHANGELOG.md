@@ -1,5 +1,67 @@
 # Changelog
 
+## 1.24.0 (2026-12-21)
+
+**New: more status in Home Assistant, and two safe actions.** Also
+contains every security fix listed under 1.23.1 below, which was never
+released on its own. Nothing changes until you turn the new options on.
+
+- **Six more status entities** (Settings -> Status entities): changes
+  waiting on GitHub, local changes not pushed, files held back (secret
+  scanner and open conflicts), sync mode, last error and add-on version.
+  They only carry counts, times and modes, never file names, contents,
+  error text or your repository URL, because any Home Assistant user can
+  read entity states.
+- **Home Assistant actions** (Settings -> Home Assistant actions, off by
+  default). A script, automation or dashboard button can fire the event
+  `ha_git_sync_command` with `command: check_github` (look for changes on
+  GitHub and notify, never applies anything) or `command:
+  dismiss_restart` (clear the restart notice). Nothing else can be
+  triggered from Home Assistant. Only administrators can fire events, an
+  event from a non-admin user is ignored, each command runs at most once
+  a minute, and every run shows in History. See DOCS, "Home Assistant
+  actions".
+
+## 1.23.1 (2026-12-15, not released separately, shipped in 1.24.0)
+
+**Security release.** Fixes from the third security review. No settings
+change and nothing to do after updating.
+
+- **A link committed on GitHub can no longer run commands inside the
+  add-on.** If someone with write access to your repository committed a
+  symbolic link (for example a folder pointing at the add-on's own git
+  data), the next Push or Full Sync could write a file from `/config`
+  through it, and git would then run commands from that file. Links are
+  now never followed. Push shows a file under a GitHub link as changed on
+  GitHub, so you decide with "push anyway". Pull marks links for review
+  instead of writing their target into `/config`. Full Sync "GitHub wins"
+  leaves them alone, and "HA wins" replaces them with your files. Git in
+  the add-on also no longer runs hooks or a file-system monitor, whatever
+  its settings say.
+- **The code hold reads YAML the way Home Assistant does.** A key written
+  with an escape such as `"shell\x5fcommand":`, or a file with another
+  extension pulled in with `!include`, used to pass as "not code". Files
+  are now parsed, every key is checked, and YAML that can't be read is
+  held for review too. YAML or JSON files over 1 MB are held as "too
+  large to check" instead of being read, so a big file can no longer
+  freeze the add-on. A file whose text only mentions `shell_command`
+  (for example a note) may now be held; tick it on the Pull page to apply.
+- **A pull that fails halfway is undone.** If writing a file failed (a
+  full disk, for example), the files written before it stayed changed in
+  `/config` with no config check. Every file is now restored before the
+  error is shown. If restoring fails as well, the copies of your original files
+  are kept (the add-on log names the folder) instead of being deleted.
+- **Initial import: "GitHub wins for all" skips code.** Custom
+  integrations, frontend JavaScript and command YAML are marked "code"
+  and only taken from GitHub when you choose "GitHub wins" for that file.
+- **Only administrators can start setup** on Home Assistant versions that
+  tell add-ons the user's groups. Before the token step, any Home
+  Assistant user could set the repository and scope.
+- Smaller fixes: `ssh-keyscan` can no longer read a host name as an
+  option. The build pipeline pins its actions and base images, never
+  republishes an existing version, and retries when the stable and beta
+  channels publish at the same moment.
+
 ## 1.23.0 (2026-12-06)
 
 **Security release.** Fixes from the second security review. Update

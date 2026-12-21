@@ -58,9 +58,15 @@ in this repo for the full rationale.
   never silently decided by whichever side happened to sync first.
 - **Status entities** (opt-in, **Settings -> Status entities**) --
   publishes read-only sensors into Home Assistant itself (status, last
-  sync, last backup, open conflict, reload needed, restart needed) so
-  you can see ha-git-sync's state from your own dashboards and
-  automations, not just this add-on's UI. See "Status entities" below.
+  sync, last backup, open conflict, reload needed, restart needed,
+  changes waiting on GitHub, local changes, held back, sync mode, last
+  error, version) so you can see ha-git-sync's state from your own
+  dashboards and automations, not just this add-on's UI. See "Status
+  entities" below.
+- **Home Assistant actions** (opt-in, **Settings -> Home Assistant
+  actions**) -- two safe actions a script or automation can trigger:
+  check GitHub for changes, and clear the restart notice. See "Home
+  Assistant actions" below.
 
 ## Setup
 
@@ -523,12 +529,65 @@ broker involved:
 - `binary_sensor.ha_git_sync_restart_needed` -- on while a restart is
   pending, with why as an attribute; see "Reload vs. restart" above for
   how it gets cleared.
+- `sensor.ha_git_sync_github_changes_waiting` -- how many files changed
+  on GitHub at the last check (the scheduled "notify" poll, or the
+  `check_github` action below), with `checked_at`. `unknown` until the
+  first check after the add-on starts; `0` after a pull.
+- `sensor.ha_git_sync_local_changes` -- how many files in `/config`
+  differ from the last sync. Recounted at most every 15 minutes, and
+  after every sync.
+- `sensor.ha_git_sync_held_back` -- files that can't sync without you:
+  local changes the secret scanner would block, plus open conflicts
+  (including files the code hold deferred). Both counts are attributes.
+- `sensor.ha_git_sync_sync_mode` -- `manual` or `polling`, with the poll
+  action (`notify` or `apply`) as an attribute.
+- `sensor.ha_git_sync_last_error` -- time of the latest operation if it
+  failed, otherwise `none`, with the operation and result as attributes.
+- `sensor.ha_git_sync_version` -- the add-on version.
+
+**Privacy.** Any Home Assistant user, automation, voice assistant or
+integration can read entity states. So these only ever carry counts,
+times and modes: never a file name, file content, diff, error text or
+your repository URL. Details stay in this add-on's admin-only UI.
 
 Turning this off marks every entity `unavailable` rather than leaving its
 last real value sitting there looking current. Home Assistant's REST API
 has no "delete a state" endpoint, so these fully disappear from Home
 Assistant only on its own next restart, same as any other non-integration
 ad-hoc state.
+
+## Home Assistant actions
+
+Off by default. Turn it on in **Settings -> Home Assistant actions**.
+The add-on then keeps one WebSocket connection to Home Assistant (with
+the same long-lived token, connecting out; nothing new listens on the
+network) and waits for the event `ha_git_sync_command`. Fire it from a
+script, automation or dashboard button:
+
+```yaml
+action: event
+event: ha_git_sync_command
+event_data:
+  command: check_github   # or: dismiss_restart
+```
+
+- `check_github` -- looks for changes on GitHub and sends the usual
+  "changes on GitHub" notice. It never applies anything, never changes
+  `/config` and never pushes. Updates
+  `sensor.ha_git_sync_github_changes_waiting`.
+- `dismiss_restart` -- clears the "restart needed" notice, the same as
+  the button on the Status page.
+
+Nothing else can be triggered from Home Assistant, and the list is fixed
+in code, not a setting. Pull, Push, Full Sync, conflict resolution,
+scope, secret files and every other setting stay in this add-on's UI,
+because they can change `/config` or GitHub or turn a safety check off.
+
+Safeguards: Home Assistant only lets administrators fire events through
+its API, and an event that carries a non-admin user is ignored here as
+well. Each command runs at most once a minute. Every run is listed in
+**History** as `ha_action` from `home_assistant`. To offer it to a voice
+assistant, expose a script that fires the event, not the event itself.
 
 ## Who can use this
 
