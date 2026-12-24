@@ -1,5 +1,36 @@
 # Changelog
 
+## 1.24.2 (2026-12-24)
+
+**Fixes: clearer Conflicts page, fewer repeated notices.** Nothing to do
+after updating.
+
+- **Held for review is no longer called a conflict.** When GitHub changes
+  a file that contains code (for example `configuration.yaml` with
+  `shell_command:`), code hold keeps it back for you, as before. The
+  Conflicts page used to say it "changed both in Home Assistant and on
+  GitHub" even when your Home Assistant copy was untouched. It now shows
+  "held for review" with the reason, and says whether your copy changed.
+  The notification gives the real reason too (it used to blame the sync
+  policy).
+- **See what changed.** Each entry on the Conflicts page now starts with
+  a highlighted diff of what "Keep GitHub version" would change. The full
+  Base, Home Assistant and GitHub copies are still there, one tap away.
+- **Works on a phone.** The side by side columns used to push the page
+  sideways, so the GitHub copy was off screen. On narrow screens they now
+  stack, here and on the Pull, Push and Compare pages.
+- **One "push blocked" notice, not one per retry.** When the secret
+  scanner holds back files, the automatic push used to send the same
+  notice again on every change it noticed. It now notifies once, and
+  again only when the set of held back files changes. A push you start
+  yourself always reports.
+- **`.storage/core.restore_state` is no longer synced.** Home Assistant
+  rewrites it every few minutes with the last state of every entity. It
+  is not configuration, and syncing it kept the automatic push busy all
+  day. It is now excluded by default, even with `.storage/` turned on; you
+  can opt it back in under Settings -> Secret files. A copy already on
+  GitHub stays there until you remove it (Full Sync with cleanup).
+
 ## 1.24.0 (2026-12-21)
 
 **New: more status in Home Assistant, and two safe actions.** Also

@@ -129,7 +129,7 @@ in this repo for the full rationale.
 secrets** (the default) syncs all of `/config` automatically; **Selective**
 syncs nothing unless you've explicitly included it. Either way, one rule
 never changes: files that can hold credentials or other secrets
-(`secrets.yaml`, `.storage/`, databases (`*.db*`, `*.sqlite*`), `.cloud/`,
+(`secrets.yaml`, `.storage/` (and, separately, `.storage/core.restore_state`, the constantly rewritten entity state), databases (`*.db*`, `*.sqlite*`), `.cloud/`,
 `.cache/`, `tts/`, log files, private keys and certificates (`*.pem`,
 `*.key`, `.ssh/`), integration token caches (`*.token`,
 `.spotify-token-cache`, `*.pickle`), personal data (`known_devices.yaml`,
