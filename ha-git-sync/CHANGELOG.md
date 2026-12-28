@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.26.0 (2026-12-28)
+
+**New: "Copy to HA and add to sync scope" for files only GitHub has.**
+
+In the out-of-scope warning in Settings, "Add to sync scope" was greyed
+out for a file that is on GitHub but not in Home Assistant. Such a file now
+offers "Copy to HA and add to sync scope": the copy from the last sync is
+written into `/config` and the file syncs again from then on.
+
+- A backup is taken first and `check_config` runs after. If the check
+  fails, the file is removed again.
+- A file that contains code (custom integrations, scripts, commands) needs
+  an extra tick on the confirm page, like code hold.
+- A credential file needs its name typed, as before.
+- A newer version on GitHub then arrives through a normal pull, with code
+  hold and conflict checks.
+
 ## 1.25.0 (2026-12-28)
 
 **New: quick fixes for files left on GitHub outside your sync scope.**
