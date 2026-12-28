@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.25.0 (2026-12-28)
+
+**New: quick fixes for files left on GitHub outside your sync scope.**
+
+When a secret category is turned off or the scope is narrowed, files that
+were already on GitHub stay there. Settings warned about them, but the only
+fix was a full "HA wins" sync. Now each file in that warning has its own
+choice:
+
+- **Delete from GitHub.** Removes just the chosen files in one commit.
+  `/config` is never touched. Git history still keeps old copies.
+- **Add to sync scope.** Syncs that one file again, without turning its
+  whole secret category on or widening your scope. The secret scanner
+  skips such a file, since you chose to sync it. Only offered when the
+  file is in Home Assistant, so it can never delete GitHub's copy.
+- **Keep on GitHub.** Leaves the file where it is and stops listing it in
+  the warning.
+
+You confirm every choice on a second page. For a file that holds
+credentials, "Add to sync scope" and "Keep on GitHub" need the file name
+typed in. Settings lists every per-file choice with an Undo button.
+
 ## 1.24.2 (2026-12-24)
 
 **Fixes: clearer Conflicts page, fewer repeated notices.** Nothing to do
