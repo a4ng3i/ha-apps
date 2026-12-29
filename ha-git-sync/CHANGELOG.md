@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.26.1 (2026-12-28)
+
+**Files left on GitHub outside your sync scope moved to the Conflicts tab.**
+
+The list of out-of-scope files with its per-file choices (delete from
+GitHub, add to sync scope, copy to HA, keep on GitHub), and your kept files
+and exceptions with their Undo buttons, now sit on the Conflicts tab, next
+to the other files waiting for a decision. Settings shows a short line with
+a link there. Nothing else changed.
+
 ## 1.26.0 (2026-12-28)
 
 **New: "Copy to HA and add to sync scope" for files only GitHub has.**
